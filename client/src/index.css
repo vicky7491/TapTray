@@ -297,3 +297,58 @@ select.text-input { color: #445046; }
   .business-tile { width: 100%; }
 }
 
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  .dashboard-shell { min-height: 100dvh; }
+  .sidebar { height: calc(68px + env(safe-area-inset-bottom)); padding-inline: 6px; }
+  .side-nav { gap: 2px; }
+  .side-link { min-height: 58px; gap: 5px; padding: 5px 2px; }
+  .side-link svg { width: 20px; height: 20px; }
+  .side-link b { max-width: 100%; font-size: 10px; line-height: 1.15; text-align: center; }
+  .dashboard-main { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .dashboard-top { min-height: 50px; height: auto; padding: 5px 14px; }
+  .dashboard-top > span { gap: 5px; font-size: 12px; }
+  .dashboard-top-actions { gap: 4px; }
+  .top-logout { width: 42px; height: 42px; }
+  .top-logout svg { width: 18px; height: 18px; }
+  .dashboard-content { width: calc(100% - 28px); padding-top: 22px; }
+  .dashboard-heading-row { gap: 12px; }
+  .dashboard-heading-row h1 { font-size: clamp(25px, 7vw, 31px); line-height: 1.08; }
+  .dashboard-heading-row p { font-size: 14px; line-height: 1.5; }
+  .page-kicker { font-size: 10px; letter-spacing: .8px; }
+  .dashboard-heading-row .button { min-height: 46px; justify-content: center; font-size: 13px; }
+  .form-two-col { grid-template-columns: 1fr; gap: 14px; }
+  .business-form { gap: 17px; }
+  .field-wrap { gap: 8px; }
+  .field-label { font-size: 14px; }
+  .field-hint, .field-error { font-size: 12px; line-height: 1.4; }
+  .text-input, .business-form .text-input, .business-inline .text-input { min-height: 48px; padding-inline: 13px; font-size: 16px; }
+  .text-area { padding: 12px 13px !important; }
+  .business-form .field-label { font-size: 13px; }
+  .profile-panel { padding: 18px 15px; }
+  .panel-head h2 { font-size: 16px; }
+  .required-note { font-size: 11px; }
+  .save-button { width: 100%; min-height: 50px; font-size: 14px; }
+  .business-open-control { min-height: 66px; padding: 12px; }
+  .business-open-control input { width: 20px; height: 20px; }
+  .business-open-control b { font-size: 14px; }
+  .business-open-control small { font-size: 12px; line-height: 1.35; }
+  .business-open-control > i { font-size: 12px; }
+  .business-tile { width: 100%; min-height: 58px; }
+  .tile-info b { font-size: 13px; }
+  .tile-info small { font-size: 11px; }
+  .setup-card > p, .preview-bottom, .help-note p { font-size: 12px; }
+  .progress-line { min-height: 44px; }
+  .progress-line b { font-size: 13px; }
+  .progress-line small { font-size: 11px; }
+  .global-order-toast { width: calc(100% - 28px); min-height: 54px; margin-top: 10px; }
+  .global-order-toast b { font-size: 13px; }
+  .global-order-toast small, .global-order-toast a { font-size: 11px; }
+}
+
+@media (max-width: 400px) {
+  .side-link b { font-size: 9px; }
+  .dashboard-content { width: calc(100% - 24px); }
+  .profile-panel { padding-inline: 12px; }
+}
