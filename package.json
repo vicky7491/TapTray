@@ -1,0 +1,19 @@
+{
+  "name": "taptray",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "dev:api": "npm run dev --workspace=server",
+    "dev:web": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=client",
+    "start": "npm run start --workspace=server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
+

@@ -1,0 +1,13 @@
+{
+  "name": "TapTray Ordering",
+  "short_name": "TapTray",
+  "description": "Order directly from your table or food counter.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#2e5b48",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
