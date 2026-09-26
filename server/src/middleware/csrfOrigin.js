@@ -4,6 +4,7 @@ import { HttpError } from "../utils/HttpError.js";
 const writeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export function verifyBrowserOrigin(req, _res, next) {
+  if (req.path === "/payments/razorpay/webhook") return next();
   if (!writeMethods.has(req.method)) return next();
   const origin = req.get("origin");
   if (!origin || !env.allowedOrigins.has(origin)) {
@@ -11,4 +12,3 @@ export function verifyBrowserOrigin(req, _res, next) {
   }
   next();
 }
-

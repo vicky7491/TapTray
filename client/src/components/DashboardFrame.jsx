@@ -9,7 +9,7 @@ import { Brand } from "./Brand.jsx";
 const navigation = [
   { to: "/dashboard", label: "Business profile", icon: Store, end: true },
   { to: "/dashboard/menu", label: "Menu", icon: LayoutGrid },
-  { to: "/dashboard/tables", label: "Tables & QR", icon: Building2 },
+  { to: "/dashboard/tables", label: "QR codes", icon: Building2 },
   { to: "/dashboard/orders", label: "Orders", icon: ClipboardList },
 ];
 

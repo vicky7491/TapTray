@@ -8,6 +8,7 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { verifyBrowserOrigin } from "./middleware/csrfOrigin.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { razorpayWebhook } from "./controllers/orderController.js";
 import authRoutes from "./routes/authRoutes.js";
 import businessRoutes from "./routes/businessRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
@@ -28,7 +29,7 @@ app.use(cors({
   },
 }));
 app.use(compression());
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "32kb", verify(req, _res, buffer) { if (req.originalUrl.startsWith("/api/payments/razorpay/webhook")) req.rawBody = Buffer.from(buffer); } }));
 app.use(cookieParser());
 app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use("/api", verifyBrowserOrigin);
@@ -36,6 +37,7 @@ app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeader
 
 app.get("/api/health", (_req, res) => success(res, { status: "ok" }));
 app.use("/api/auth", authRoutes);
+app.post("/api/payments/razorpay/webhook", razorpayWebhook);
 app.use("/api/public/business", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false }));
 app.use("/api/businesses", businessRoutes);
 app.use("/api/businesses/:businessId/menu", menuRoutes);

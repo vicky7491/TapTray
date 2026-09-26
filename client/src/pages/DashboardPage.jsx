@@ -15,6 +15,7 @@ const businessSchema = z.object({
   coverImage: z.string().trim().max(1000).refine((value) => !value || /^https?:\/\/\S+$/i.test(value), "Use a public http or https image URL"),
   phone: z.string().trim().max(30).optional(),
   address: z.string().trim().max(200).optional(),
+  razorpayLinkedAccountId: z.string().trim().max(100).optional(),
   description: z.string().trim().max(240).optional(),
   primaryColor: z.string().regex(/^#[\da-fA-F]{6}$/, "Use a six digit hex color"),
   accentColor: z.string().regex(/^#[\da-fA-F]{6}$/, "Use a six digit hex color"),
@@ -33,7 +34,7 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const selected = businesses.find((business) => business.id === selectedId) || null;
-  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm({ resolver: zodResolver(businessSchema), defaultValues: { name: "", type: "Cafe", logo: "", coverImage: "", phone: "", address: "", description: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true } });
+  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm({ resolver: zodResolver(businessSchema), defaultValues: { name: "", type: "Cafe", logo: "", coverImage: "", phone: "", address: "", razorpayLinkedAccountId: "", description: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true } });
   const isAcceptingOrders = watch("isAcceptingOrders");
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!selected) {
-      reset({ name: "", type: "Cafe", phone: "", address: "", description: "", logo: "", coverImage: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true });
+      reset({ name: "", type: "Cafe", phone: "", address: "", razorpayLinkedAccountId: "", description: "", logo: "", coverImage: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true });
       return;
     }
     reset({
@@ -67,6 +68,7 @@ export default function DashboardPage() {
       coverImage: selected.coverImage || "",
       phone: selected.phone || "",
       address: selected.address || "",
+      razorpayLinkedAccountId: selected.razorpayLinkedAccountId || "",
       description: selected.description || "",
       primaryColor: selected.theme?.primaryColor || "#2e5b48",
       accentColor: selected.theme?.accentColor || "#e8a765",
@@ -103,7 +105,7 @@ export default function DashboardPage() {
     setEditing(true);
     setSaved(false);
     setRequestError("");
-    reset({ name: "", type: "Cafe", phone: "", address: "", description: "", logo: "", coverImage: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true });
+    reset({ name: "", type: "Cafe", phone: "", address: "", razorpayLinkedAccountId: "", description: "", logo: "", coverImage: "", primaryColor: "#2e5b48", accentColor: "#e8a765", isAcceptingOrders: true });
   }
 
   if (loading) return <div className="screen-loader"><span className="loader-dot" />Getting your workspace ready…</div>;
@@ -143,6 +145,9 @@ export default function DashboardPage() {
                 <FormField label="Address" error={errors.address?.message} hint="Optional. Helps customers find your shop.">
                   <TextInput placeholder="Street, area, city" {...register("address")} />
                 </FormField>
+                <FormField label="Razorpay Route linked account ID" error={errors.razorpayLinkedAccountId?.message} hint="Optional. Add the acc_… ID after this shop is onboarded in your Razorpay Route account to enable online payments.">
+                  <TextInput placeholder="acc_…" {...register("razorpayLinkedAccountId")} />
+                </FormField>
                 <div className="form-two-col">
                   <FormField label="Logo image URL" error={errors.logo?.message} hint="Optional. Public http or https image.">
                     <TextInput type="url" placeholder="https://…" {...register("logo")} />
@@ -173,7 +178,7 @@ export default function DashboardPage() {
                 <div className="progress-track"><i style={{ width: selected ? "25%" : "0%" }} /></div>
                 <div className={`progress-line ${selected ? "done" : "active"}`}><span>{selected ? <Check size={12} /> : "1"}</span><div><b>Business profile</b><small>{selected ? "Ready to go" : "Start here"}</small></div><Clock3 size={14} /></div>
                 <div className="progress-line"><span>2</span><div><b>Menu and categories</b><small>Next step</small></div></div>
-                <div className="progress-line"><span>3</span><div><b>Tables and QR codes</b><small>After your menu</small></div></div>
+                <div className="progress-line"><span>3</span><div><b>QR ordering point</b><small>Table or shop counter</small></div></div>
                 <div className="progress-line"><span>4</span><div><b>Receive orders</b><small>Almost there</small></div></div>
                 <div className="setup-foot"><span><Check size={14} /></span> Your customers will order in their browser—no app needed.</div>
               </section>

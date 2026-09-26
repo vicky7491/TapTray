@@ -11,6 +11,7 @@ const businessSchema = new mongoose.Schema({
   description: { type: String, default: "", maxlength: 240 },
   phone: { type: String, default: "", maxlength: 30 },
   address: { type: String, default: "", maxlength: 200 },
+  razorpayLinkedAccountId: { type: String, default: "", trim: true, maxlength: 100 },
   theme: {
     primaryColor: { type: String, default: "#2e5b48", match: hexColorPattern },
     accentColor: { type: String, default: "#e8a765", match: hexColorPattern },

@@ -11,7 +11,7 @@ TapTray turns a table or food counter into a QR ordering point. Customers scan a
 ## Run locally
 
 1. Install Node.js 22.12 or newer and MongoDB, or prepare a MongoDB connection string.
-2. Copy `.env.example` to `server/.env`. Set `MONGO_URI` and a random `JWT_SECRET` with at least 32 characters. Keep the file private.
+2. Copy `server/.env.example` to `server/.env`. Set `MONGO_URI` and a random `JWT_SECRET` with at least 32 characters. Keep the file private.
 3. Install dependencies from the repository root with `npm install`.
 4. Start the API and web app with `npm run dev`.
 5. Open `http://localhost:5173`.
@@ -20,18 +20,25 @@ The API listens on `http://localhost:4000`; its health check is `/api/health`. V
 
 For production, provide the server variables in the server runtime, build the web app with `npm run build`, serve `client/dist` over HTTPS, route `/api` and `/socket.io` to the API, and configure SPA rewrites for `/q/*` and `/track/*`. Keep the app and API on the same site when possible so the customer menu can use its safe offline cache. Set `FRONTEND_URL` and `CORS_ORIGINS` to the exact trusted origins.
 
+### Online payments and phone alerts
+
+- Razorpay online checkout uses the TapTray platform's Razorpay Route account. Enable Route, create/onboard each shop as a linked account, and set that shop's `acc_…` linked account ID in its business profile. Online orders are INR-only and route the full order total to that shop. Configure Razorpay test keys first; never put the Key Secret in the client.
+- Set the Razorpay webhook URL to `https://<your-api-host>/api/payments/razorpay/webhook` and subscribe to `payment.captured` and `payment.failed`. Put the webhook secret in `RAZORPAY_WEBHOOK_SECRET`.
+- Generate VAPID keys with `npx web-push generate-vapid-keys --json` and set both `WEB_PUSH_PUBLIC_KEY` and `WEB_PUSH_PRIVATE_KEY` in the server environment. Use a real `mailto:` contact in `WEB_PUSH_SUBJECT`. Customers must tap “Notify me when it’s ready” and allow browser notifications. Production push requires HTTPS; iOS customers must add the site to their Home Screen.
+
 ## MVP flows included
 
 - Owner signup and login with an HTTP-only session cookie
 - Create and edit business profiles, public slugs, theme color, logo URL, and cover image URL
 - Add, edit, and remove menu categories and products; toggle product availability
-- Create table and pickup-counter ordering points with human-readable public codes
+- Create table or no-table counter ordering points with human-readable public codes
 - Preview, download, print, disable, re-enable, and regenerate QR codes
-- Customer menu, category browsing, search, cart, cash-at-counter checkout, and private order tracking
+- Customer menu, category browsing, search, cart, cash/UPI-at-counter checkout, Razorpay online checkout, and private order tracking
+- Sequential pickup tokens, verified counter payment status, and Web Push ready alerts
 - Owner order board with live new-order and status updates
 - Installable customer PWA with an offline shell and network-first cache for public menus only
 
-Images use public HTTP(S) URLs for this MVP; there is no file-storage provider configured. Online payments, staff accounts, analytics, subscriptions, and PDF QR downloads are not part of this first build.
+Images use public HTTP(S) URLs for this MVP; there is no file-storage provider configured. Staff accounts, analytics, subscriptions, and PDF QR downloads are not part of this first build.
 
 ## API map
 

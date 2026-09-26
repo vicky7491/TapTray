@@ -1,4 +1,4 @@
-const SHELL_CACHE = "taptray-shell-v1";
+const SHELL_CACHE = "taptray-shell-v2";
 const MENU_CACHE = "taptray-public-menu-v1";
 const SHELL_PATHS = ["/", "/manifest.webmanifest", "/icon.svg"];
 
@@ -69,4 +69,68 @@ self.addEventListener("fetch", (event) => {
       return response;
     })());
   }
+});
+
+function trackingDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("taptray-order-alerts", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("orders", { keyPath: "publicId" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function readTrackingToken(publicId) {
+  const database = await trackingDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("orders", "readonly");
+    const request = transaction.objectStore("orders").get(publicId);
+    request.onsuccess = () => resolve(request.result?.token || "");
+    request.onerror = () => reject(request.error);
+  });
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "SAVE_ORDER_TRACKING_LINK" || !event.data.publicId || !event.data.token) return;
+  event.waitUntil((async () => {
+    const database = await trackingDatabase();
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction("orders", "readwrite");
+      transaction.objectStore("orders").put({ publicId: event.data.publicId, token: event.data.token });
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    event.ports?.[0]?.postMessage({ saved: true });
+  })());
+});
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data?.json() || {}; } catch { data = { body: event.data?.text() || "Your order is ready to collect." }; }
+  event.waitUntil(self.registration.showNotification(data.title || "Your order is ready", {
+    body: data.body || "Your food is ready to collect.",
+    tag: data.tag || `taptray-order-${data.publicId || "ready"}`,
+    icon: "/icon.svg",
+    badge: "/icon.svg",
+    data: { publicId: data.publicId || "", url: data.url || "/" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const { publicId, url } = event.notification.data || {};
+    let target = url || "/";
+    if (publicId) {
+      try {
+        const token = await readTrackingToken(publicId);
+        target = `/track/${publicId}${token ? `#${token}` : ""}`;
+      } catch { target = `/track/${publicId}`; }
+    }
+    const absoluteTarget = new URL(target, self.location.origin).href;
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const existing = windows.find((client) => new URL(client.url).pathname === new URL(absoluteTarget).pathname);
+    if (existing) { await existing.navigate(absoluteTarget); return existing.focus(); }
+    return self.clients.openWindow(absoluteTarget);
+  })());
 });

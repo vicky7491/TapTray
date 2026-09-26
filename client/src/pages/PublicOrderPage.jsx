@@ -16,6 +16,7 @@ export default function PublicOrderPage() {
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("CASH_AT_COUNTER");
   const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
@@ -81,6 +82,7 @@ export default function PublicOrderPage() {
         customer: { name: customerName.trim(), phone: phone.trim() },
         items: cartProducts.map((product) => ({ productId: product.id, quantity: product.quantity })),
         notes: notes.trim(),
+        paymentMethod,
       });
       const order = data.data.order;
       navigate(`/track/${order.publicId}#${order.trackingToken}`, { replace: true });
@@ -94,7 +96,7 @@ export default function PublicOrderPage() {
   const dineIn = menu.table.type === "TABLE";
   return <main className="customer-app" style={{ "--store-primary": business.theme?.primaryColor || "#2e5b48", "--store-accent": business.theme?.accentColor || "#e8a765" }}>
     {!online && <div className="offline-banner"><WifiOff size={14} /> You’re offline. Reconnect to place your order.</div>}
-    <header className="customer-header"><div className="customer-brand-mark">{business.logo ? <img src={business.logo} alt="" /> : <Utensils size={19} />}</div><div className="customer-brand-info"><b>{business.name}</b><span>{menu.table.name} · {dineIn ? "Dine in" : "Pickup"}</span></div><span className={`open-status ${business.isAcceptingOrders ? "" : "closed"}`}><i />{business.isAcceptingOrders ? "Taking orders" : "Not taking orders"}</span></header>
+    <header className="customer-header"><div className="customer-brand-mark">{business.logo ? <img src={business.logo} alt="" /> : <Utensils size={19} />}</div><div className="customer-brand-info"><b>{business.name}</b><span>{menu.table.name} · {dineIn ? "Dine in" : "Counter pickup"}</span></div><span className={`open-status ${business.isAcceptingOrders ? "" : "closed"}`}><i />{business.isAcceptingOrders ? "Taking orders" : "Not taking orders"}</span></header>
     <section className={`customer-welcome ${business.coverImage ? "has-cover" : ""}`} style={business.coverImage ? { backgroundImage: `linear-gradient(90deg, #f2f1e9f2 0%, #f2f1e9d9 46%, #f2f1e970 100%), url("${business.coverImage}")` } : undefined}><div><span className="customer-kicker">GOOD FOOD, MADE EASY</span><h1>What sounds<br />good today?</h1>{business.description && <p>{business.description}</p>}</div><div className="welcome-decoration">🥡</div></section>
     <div className="customer-search"><Search size={16} /><input aria-label="Search the menu" placeholder="Search dishes…" value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button aria-label="Clear search" onClick={() => setSearch("")}><X size={15} /></button>}</div>
     <nav className="category-chips" aria-label="Menu categories"><button className={categoryId === "all" ? "active" : ""} onClick={() => setCategoryId("all")}>All items</button>{categories.map((category) => <button key={category.id} className={categoryId === category.id ? "active" : ""} onClick={() => setCategoryId(category.id)}>{category.name}</button>)}</nav>
@@ -109,11 +111,16 @@ export default function PublicOrderPage() {
     {checkoutOpen && <div className="checkout-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false); }}><section className="checkout-sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
       <div className="checkout-handle" /><div className="checkout-top"><div><span className="customer-kicker">ALMOST THERE</span><h2 id="checkout-title">Review your order</h2></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label="Close checkout"><X size={18} /></button></div>
       <div className="checkout-items">{cartProducts.map((product) => <div key={product.id}><span><b>{product.quantity}×</b> {product.name}</span><strong>{formatPrice(product.price * product.quantity, currency)}</strong></div>)}</div>
-      <div className="checkout-total"><span>Total to pay at counter</span><strong>{formatPrice(total, currency)}</strong></div>
+      <div className="checkout-total"><span>{paymentMethod === "RAZORPAY" ? "Total · secure online checkout" : "Total"}</span><strong>{formatPrice(total, currency)}</strong></div>
       <form className="checkout-form" onSubmit={placeOrder}><label><span>Your name *</span><input autoComplete="name" required maxLength="80" placeholder="What should we call you?" value={customerName} onChange={(event) => setCustomerName(event.target.value)} /></label><label><span>Phone number <small>Optional</small></span><input type="tel" autoComplete="tel" maxLength="30" placeholder="For order updates" value={phone} onChange={(event) => setPhone(event.target.value)} /></label><label><span>Order note <small>Optional</small></span><textarea rows="2" maxLength="300" placeholder="e.g. Less spicy, please" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+        <fieldset className="payment-choice-group"><legend>How would you like to pay?</legend>
+          {menu.business.onlinePaymentsAvailable && <button type="button" className={`payment-choice ${paymentMethod === "RAZORPAY" ? "selected" : ""}`} onClick={() => setPaymentMethod("RAZORPAY")}><span className="payment-choice-radio" /><span><b>Pay online</b><small>UPI and other secure options</small></span></button>}
+          <button type="button" className={`payment-choice ${paymentMethod === "CASH_AT_COUNTER" ? "selected" : ""}`} onClick={() => setPaymentMethod("CASH_AT_COUNTER")}><span className="payment-choice-radio" /><span><b>Cash at the counter</b><small>Pay when you collect</small></span></button>
+          <button type="button" className={`payment-choice ${paymentMethod === "UPI_AT_COUNTER" ? "selected" : ""}`} onClick={() => setPaymentMethod("UPI_AT_COUNTER")}><span className="payment-choice-radio" /><span><b>UPI at the counter</b><small>Scan the shop’s QR when you collect</small></span></button>
+        </fieldset>
         {error && <div className="form-alert" role="alert">{error}</div>}
         {!business.isAcceptingOrders && <div className="form-alert">This business isn’t taking orders right now.</div>}
-        <button className="button button-dark checkout-submit" type="submit" disabled={placing || !online || !business.isAcceptingOrders || !itemCount}>{placing ? "Sending your order…" : "Place order · Pay at counter"}<ArrowRight size={16} /></button>
+        <button className="button button-dark checkout-submit" type="submit" disabled={placing || !online || !business.isAcceptingOrders || !itemCount}>{placing ? "Sending your order…" : paymentMethod === "RAZORPAY" ? "Place order · Continue to payment" : "Place order"}<ArrowRight size={16} /></button>
         <small className="checkout-privacy"><Check size={12} /> No account needed. Your order goes straight to the business.</small>
       </form>
     </section></div>}

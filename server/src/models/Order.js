@@ -10,6 +10,15 @@ const orderItemSchema = new mongoose.Schema({
   lineTotal: { type: Number, required: true, min: 0 },
 }, { _id: false });
 
+const pushSubscriptionSchema = new mongoose.Schema({
+  endpoint: { type: String, required: true, maxlength: 2048 },
+  expirationTime: { type: Number, default: null },
+  keys: {
+    p256dh: { type: String, required: true, maxlength: 200 },
+    auth: { type: String, required: true, maxlength: 100 },
+  },
+}, { _id: false });
+
 const orderSchema = new mongoose.Schema({
   businessId: { type: mongoose.Schema.Types.ObjectId, ref: "Business", required: true, index: true, immutable: true },
   tableId: { type: mongoose.Schema.Types.ObjectId, ref: "Table", required: true, index: true },
@@ -28,7 +37,10 @@ const orderSchema = new mongoose.Schema({
   total: { type: Number, required: true, min: 0 },
   currency: { type: String, enum: ["INR", "USD", "GBP", "EUR"], default: "INR" },
   paymentStatus: { type: String, enum: ["PENDING", "PAID", "FAILED", "REFUNDED"], default: "PENDING" },
-  paymentMethod: { type: String, enum: ["CASH", "UPI", "CARD"], default: "CASH" },
+  paymentMethod: { type: String, enum: ["CASH", "UPI", "CARD", "CASH_AT_COUNTER", "UPI_AT_COUNTER", "RAZORPAY"], default: "CASH_AT_COUNTER" },
+  razorpayOrderId: { type: String, default: "", index: true },
+  razorpayPaymentId: { type: String, default: "" },
+  pushSubscriptions: { type: [pushSubscriptionSchema], default: [] },
   orderStatus: { type: String, enum: ["PLACED", "ACCEPTED", "PREPARING", "READY", "COMPLETED", "CANCELLED"], default: "PLACED", index: true },
   notes: { type: String, default: "", maxlength: 300 },
   statusHistory: [{ status: { type: String, required: true }, at: { type: Date, default: Date.now } }],

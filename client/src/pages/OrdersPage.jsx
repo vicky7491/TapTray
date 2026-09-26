@@ -20,14 +20,15 @@ function formatPrice(value, currency = "INR") {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
 }
 
-function OrderCard({ order, currency, onStatus, savingId }) {
+function OrderCard({ order, currency, onStatus, onPaid, savingId }) {
   const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(order.createdAt));
   return <article className="order-card">
-    <div className="order-card-head"><div><span className="order-number">#{order.orderNumber}</span><span className={`order-badge ${order.orderStatus.toLowerCase()}`}>{order.orderStatus.replace("_", " ")}</span></div><small>{time}</small></div>
+    <div className="order-card-head"><div><span className="order-number">TOKEN #{String(order.orderNumber).padStart(3, "0")}</span><span className={`order-badge ${order.orderStatus.toLowerCase()}`}>{order.orderStatus.replace("_", " ")}</span></div><small>{time}</small></div>
     <div className="order-customer"><b>{order.customer.name}</b><span>{order.orderType === "DINE_IN" ? `${order.table?.name || "Table"} · Dine in` : order.orderType === "PICKUP" ? "Pickup counter" : "Takeaway"}</span></div>
     <div className="order-items">{order.items.map((item, index) => <div key={`${item.productPublicId}-${index}`}><span><b>{item.quantity}×</b> {item.name}</span><small>{formatPrice(item.lineTotal, currency)}</small></div>)}</div>
+    <div className={`order-payment ${order.paymentStatus === "PAID" ? "paid" : ""}`}><span>{({ RAZORPAY: "Online · Razorpay", UPI_AT_COUNTER: "UPI at counter", CASH_AT_COUNTER: "Cash at counter", UPI: "UPI at counter", CASH: "Cash at counter" }[order.paymentMethod] || "Payment")}</span><b>{order.paymentStatus === "PAID" ? "Paid" : "Payment due"}</b></div>
     {order.notes && <div className="order-notes"><span>NOTE</span>{order.notes}</div>}
-    <div className="order-card-foot"><div><small>TOTAL</small><b>{formatPrice(order.total, currency)}</b></div>{nextStatus[order.orderStatus] && <button className="button button-dark" disabled={savingId === order.id} onClick={() => onStatus(order, nextStatus[order.orderStatus])}>{savingId === order.id ? <LoaderCircle size={14} className="spin" /> : nextLabel[order.orderStatus]}<ArrowRight size={14} /></button>}</div>
+    <div className="order-card-foot"><div><small>TOTAL</small><b>{formatPrice(order.total, currency)}</b></div><span className="order-card-actions">{order.paymentStatus !== "PAID" && ["CASH_AT_COUNTER", "UPI_AT_COUNTER", "CASH", "UPI"].includes(order.paymentMethod) && <button className="button button-outline" disabled={savingId === order.id} onClick={() => onPaid(order)}>Mark paid</button>}{nextStatus[order.orderStatus] && <button className="button button-dark" disabled={savingId === order.id} onClick={() => onStatus(order, nextStatus[order.orderStatus])}>{savingId === order.id ? <LoaderCircle size={14} className="spin" /> : nextLabel[order.orderStatus]}<ArrowRight size={14} /></button>}</span></div>
   </article>;
 }
 
@@ -78,6 +79,14 @@ export default function OrdersPage() {
     } catch (reason) { setError(getApiError(reason)); } finally { setSavingId(""); }
   }
 
+  async function markPaid(order) {
+    setSavingId(order.id); setError("");
+    try {
+      const { data } = await http.patch(`/businesses/${businessId}/orders/${order.id}/payment`, { paymentStatus: "PAID" });
+      setOrders((items) => items.map((item) => item.id === order.id ? data.data.order : item));
+    } catch (reason) { setError(getApiError(reason)); } finally { setSavingId(""); }
+  }
+
   const activeOrders = useMemo(() => orders.filter((order) => !["COMPLETED", "CANCELLED"].includes(order.orderStatus)), [orders]);
   const completedOrders = orders.filter((order) => ["COMPLETED", "CANCELLED"].includes(order.orderStatus));
 
@@ -94,9 +103,9 @@ export default function OrdersPage() {
         {activeOrders.length > 0 && <div className="order-board">{columns.map((column) => {
           const ColumnIcon = column.icon;
           const columnOrders = activeOrders.filter((order) => column.statuses.includes(order.orderStatus));
-          return <section className="order-column" key={column.title}><div className="order-column-head"><div><ColumnIcon size={16} /><h2>{column.title}</h2></div><span>{columnOrders.length}</span></div>{columnOrders.length === 0 ? <div className="column-empty">Nothing here right now.</div> : columnOrders.map((order) => <OrderCard key={order.id} order={order} currency={business.settings?.currency || "INR"} onStatus={changeStatus} savingId={savingId} />)}</section>;
+          return <section className="order-column" key={column.title}><div className="order-column-head"><div><ColumnIcon size={16} /><h2>{column.title}</h2></div><span>{columnOrders.length}</span></div>{columnOrders.length === 0 ? <div className="column-empty">Nothing here right now.</div> : columnOrders.map((order) => <OrderCard key={order.id} order={order} currency={business.settings?.currency || "INR"} onStatus={changeStatus} onPaid={markPaid} savingId={savingId} />)}</section>;
         })}</div>}
-        {completedOrders.length > 0 && <details className="completed-orders"><summary>Recently completed or cancelled <span>{completedOrders.length}</span></summary><div className="completed-list">{completedOrders.slice(0, 12).map((order) => <div key={order.id}><b>#{order.orderNumber} · {order.customer.name}</b><span>{order.orderStatus} · {formatPrice(order.total, business.settings?.currency || "INR")}</span></div>)}</div></details>}
+        {completedOrders.length > 0 && <details className="completed-orders"><summary>Recently completed or cancelled <span>{completedOrders.length}</span></summary><div className="completed-list">{completedOrders.slice(0, 12).map((order) => <div key={order.id}><b>Token #{String(order.orderNumber).padStart(3, "0")} · {order.customer.name}</b><span>{order.orderStatus} · {formatPrice(order.total, business.settings?.currency || "INR")}</span></div>)}</div></details>}
       </>}
     </div>
   </DashboardFrame>;

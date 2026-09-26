@@ -9,6 +9,7 @@ export const createBusinessSchema = z.object({
   type: z.string().trim().min(1).max(40),
   phone: optionalText(30),
   address: optionalText(200),
+  razorpayLinkedAccountId: optionalText(100),
   description: optionalText(240),
   logo: imageUrl,
   coverImage: imageUrl,

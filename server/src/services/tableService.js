@@ -4,6 +4,7 @@ import Category from "../models/Category.js";
 import Product from "../models/Product.js";
 import Table from "../models/Table.js";
 import { HttpError } from "../utils/HttpError.js";
+import { env } from "../config/env.js";
 
 const serializeTable = (table) => ({
   id: String(table._id), name: table.name, type: table.type, number: table.number,
@@ -83,6 +84,7 @@ export async function loadPublicOrderingPage(slug, code) {
       logo: business.logo, coverImage: business.coverImage, description: business.description, phone: business.phone,
       theme: business.theme, currency: business.settings?.currency || "INR",
       isAcceptingOrders: business.isAcceptingOrders,
+      onlinePaymentsAvailable: env.razorpayEnabled && Boolean(business.razorpayLinkedAccountId) && (business.settings?.currency || "INR") === "INR",
     },
     table: { name: table.name, type: table.type },
     categories: categories.map((category) => ({ id: category.publicId, name: category.name, description: category.description })),
