@@ -284,6 +284,15 @@
 .tracking-header .brand-icon { width: 27px; height: 27px; }
 .tracking-header > span { color: #90978e; font-size: 7px; font-weight: 750; letter-spacing: .8px; }
 .tracking-card { width: min(490px,100%); margin: 24px auto; overflow: hidden; border: 1px solid #e7e9e1; border-radius: 9px; background: #fffefa; box-shadow: 0 8px 25px #26362908; }
+.tracking-ready-alert { width: min(490px,100%); display: flex; align-items: center; gap: 12px; margin: 16px auto -10px; padding: 13px; border: 1px solid #bcd7ba; border-radius: 13px; color: #355d3d; background: #edf7e9; box-shadow: 0 8px 22px #294a3210; animation: tracking-ready-enter .32s cubic-bezier(.2,.8,.2,1) both; }
+.tracking-ready-alert-icon { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; color: #fff; background: #56835a; }
+.tracking-ready-alert-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.tracking-ready-alert-copy b { color: #31583a; font-size: 15px; }
+.tracking-ready-alert-copy small { color: #607b61; font-size: 12px; line-height: 1.35; }
+.tracking-ready-alert > button { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 9px; color: #5d795e; background: transparent; }
+.tracking-ready-alert > button:hover { background: #dcebd8; }
+@keyframes tracking-ready-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .tracking-ready-alert { animation-duration: .01ms; } }
 .tracking-hero { display: flex; flex-direction: column; align-items: center; padding: 26px 24px 22px; background: #f3f5ee; text-align: center; }
 .tracking-check { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 50%; color: #4d7654; background: #e0ecdd; }
 .tracking-hero.cancelled .tracking-check { color: #9d6758; background: #f7e8e1; }

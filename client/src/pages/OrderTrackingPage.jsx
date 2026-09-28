@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, CircleCheck, Clock3, Utensils } from "lucide-react";
+import { ArrowLeft, BellRing, Check, CircleCheck, Clock3, Utensils, X } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { getApiError, http } from "../api/http.js";
 import { getSocketOrigin } from "../api/realtime.js";
@@ -45,22 +45,36 @@ export default function OrderTrackingPage() {
   const [error, setError] = useState("");
   const [notificationMessage, setNotificationMessage] = useState("");
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [readyNotice, setReadyNotice] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState("");
 
   useEffect(() => {
     let active = true;
     let polling;
+    let lastKnownStatus = null;
+    const noteReadyTransition = (nextStatus) => {
+      if (nextStatus === "READY" && lastKnownStatus !== "READY") setReadyNotice(true);
+      else if (nextStatus !== "READY") setReadyNotice(false);
+      lastKnownStatus = nextStatus;
+    };
     const refresh = async () => {
       try {
         const { data } = await http.get(`/public/orders/${publicId}`, { headers: { "X-Order-Tracking-Token": trackingToken } });
-        if (active) { setOrder(data.data.order); setError(""); }
+        if (active) {
+          noteReadyTransition(data.data.order.orderStatus);
+          setOrder(data.data.order);
+          setError("");
+        }
       } catch (reason) { if (active) setError(getApiError(reason)); }
     };
     refresh();
     const socket = io(getSocketOrigin(), { withCredentials: true, transports: ["websocket", "polling"] });
     socket.on("connect", () => socket.emit("watch-order", { publicId, trackingToken }));
-    socket.on("order:status", (update) => setOrder((current) => current ? { ...current, orderStatus: update.orderStatus } : current));
+    socket.on("order:status", (update) => {
+      noteReadyTransition(update.orderStatus);
+      setOrder((current) => current ? { ...current, orderStatus: update.orderStatus } : current);
+    });
     socket.on("payment:updated", (update) => setOrder((current) => current ? { ...current, paymentStatus: update.paymentStatus } : current));
     polling = window.setInterval(refresh, 12000);
     return () => { active = false; window.clearInterval(polling); socket.disconnect(); };
@@ -123,6 +137,7 @@ export default function OrderTrackingPage() {
   const isCompleted = order.orderStatus === "COMPLETED";
   return <main className={`tracking-shell ${isCompleted ? "order-complete" : ""}`}>
     <header className="tracking-header"><Link to="/" className="brand"><span className="brand-icon"><Utensils size={17} /></span><span>taptray<span className="brand-period">.</span></span></Link><span>ORDER STATUS</span></header>
+    {readyNotice && order.orderStatus === "READY" && <div className="tracking-ready-alert" role="status"><span className="tracking-ready-alert-icon"><BellRing size={19} /></span><span className="tracking-ready-alert-copy"><b>Your order is ready!</b><small>Collect token #{String(order.orderNumber).padStart(3, "0")} at the counter.</small></span><button type="button" onClick={() => setReadyNotice(false)} aria-label="Dismiss ready alert"><X size={18} /></button></div>}
     <section className="tracking-card">
       <div className={`tracking-hero ${order.orderStatus === "CANCELLED" ? "cancelled" : ""} ${isCompleted ? "completed" : ""}`} aria-live="polite" aria-atomic="true">
         {isCompleted && <div className="completion-confetti" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} />)}</div>}

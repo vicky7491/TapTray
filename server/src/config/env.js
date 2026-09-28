@@ -1,4 +1,5 @@
 import { config as loadDotEnv } from "dotenv";
+import { createECDH } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -32,8 +33,20 @@ const values = parsed.data;
 const razorpayConfigured = /^rzp_(?:test|live)_[A-Za-z0-9]+$/.test(values.RAZORPAY_KEY_ID)
   && values.RAZORPAY_KEY_SECRET.length >= 20
   && !values.RAZORPAY_KEY_SECRET.includes("replace_me");
-const webPushConfigured = /^[A-Za-z0-9_-]{80,100}$/.test(values.WEB_PUSH_PUBLIC_KEY)
-  && /^[A-Za-z0-9_-]{40,60}$/.test(values.WEB_PUSH_PRIVATE_KEY);
+function matchingWebPushKeys(publicKey, privateKey) {
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(publicKey) || !/^[A-Za-z0-9_-]{40,60}$/.test(privateKey)) return false;
+  try {
+    const curve = createECDH("prime256v1");
+    curve.setPrivateKey(Buffer.from(privateKey, "base64url"));
+    return curve.getPublicKey(undefined, "uncompressed").toString("base64url") === publicKey;
+  } catch {
+    return false;
+  }
+}
+const webPushConfigured = matchingWebPushKeys(values.WEB_PUSH_PUBLIC_KEY, values.WEB_PUSH_PRIVATE_KEY);
+if ((values.WEB_PUSH_PUBLIC_KEY || values.WEB_PUSH_PRIVATE_KEY) && !webPushConfigured) {
+  console.warn("Web Push is disabled: configure a matching WEB_PUSH_PUBLIC_KEY and WEB_PUSH_PRIVATE_KEY pair.");
+}
 export const env = {
   ...values,
   allowedOrigins: new Set([values.FRONTEND_URL, ...(values.CORS_ORIGINS || "").split(",")].map((origin) => origin.trim()).filter(Boolean)),
