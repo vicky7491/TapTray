@@ -297,6 +297,29 @@ select.text-input { color: #445046; }
   .business-tile { width: 100%; }
 }
 
+@media (min-width: 701px) {
+  .field-label { font-size: 13px; }
+  .text-input { min-height: 46px; font-size: 14px; }
+  .field-error, .field-hint { font-size: 12px; line-height: 1.4; }
+  .form-alert { font-size: 13px; }
+  .dashboard-top > span, .owner-chip { font-size: 12px; }
+  .workspace-label { font-size: 10px; }
+  .side-active b, .sidebar-user b { font-size: 12px; }
+  .sidebar-user small, .logout-button { font-size: 11px; }
+  .dashboard-heading-row p { font-size: 14px; line-height: 1.5; }
+  .dashboard-heading-row .button { font-size: 12px; }
+  .panel-head h2 { font-size: 15px; }
+  .required-note { font-size: 10px; }
+  .business-form .field-label { font-size: 12px; }
+  .business-form .text-input { min-height: 44px; font-size: 14px; }
+  .save-button { font-size: 13px; }
+  .setup-card > p, .preview-bottom, .help-note p, .setup-foot { font-size: 11px; line-height: 1.5; }
+  .setup-card-head small, .progress-top, .progress-line small, .progress-top b { font-size: 10px; }
+  .progress-line b { font-size: 12px; }
+  .tile-info b { font-size: 11px; }
+  .tile-info small { font-size: 9px; }
+}
+
 @media (max-width: 700px) {
   body { font-size: 16px; }
   button, a, input, select, textarea { touch-action: manipulation; }

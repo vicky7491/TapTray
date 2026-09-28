@@ -287,6 +287,35 @@
 .tracking-hero { display: flex; flex-direction: column; align-items: center; padding: 26px 24px 22px; background: #f3f5ee; text-align: center; }
 .tracking-check { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 50%; color: #4d7654; background: #e0ecdd; }
 .tracking-hero.cancelled .tracking-check { color: #9d6758; background: #f7e8e1; }
+.tracking-shell.order-complete { background: radial-gradient(ellipse at 50% 0%, #e3f0df 0, #f0f5ec 37%, #f6f6f1 76%); }
+.tracking-hero.completed { position: relative; isolation: isolate; overflow: hidden; padding-block: 38px 32px; color: white; background: linear-gradient(145deg, #246a4b 0%, #18583f 57%, #104934 100%); }
+.tracking-hero.completed::after { width: 270px; height: 270px; position: absolute; z-index: -1; top: -165px; right: -80px; border: 1px solid #ffffff1b; border-radius: 50%; content: ""; box-shadow: 0 0 0 24px #ffffff08, 0 0 0 52px #ffffff06; }
+.tracking-hero.completed .tracking-check { width: 78px; height: 78px; margin-bottom: 16px; border: 1px solid #ffffff9c; color: #236546; background: #f5fff1; box-shadow: 0 0 0 8px #ffffff1c, 0 10px 28px #0d3b2b55; animation: completion-pop .55s cubic-bezier(.2,.8,.2,1) both; }
+.tracking-hero.completed .tracking-check svg { stroke-dasharray: 48; stroke-dashoffset: 48; animation: completion-check .55s .18s ease-out forwards; }
+.completion-label { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #ffffff35; border-radius: 99px; color: #e0f1dd; background: #ffffff12; font-size: 11px; font-weight: 800; letter-spacing: .8px; }
+.tracking-hero.completed h1 { margin-top: 14px; color: white; font-family: inherit; font-size: clamp(26px, 6vw, 34px); font-weight: 760; letter-spacing: -.7px; }
+.tracking-hero.completed p { color: #e0eee1; font-size: 15px; }
+.completion-confetti { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.completion-confetti i { width: 8px; height: 13px; position: absolute; top: -18px; left: calc(8% + var(--confetti-x, 0%)); border-radius: 2px; background: #e6bb76; opacity: 0; animation: completion-confetti-fall 1.8s ease-out var(--confetti-delay, 0s) both; }
+.completion-confetti i:nth-child(2n) { width: 7px; height: 7px; border-radius: 50%; background: #d5ead1; }
+.completion-confetti i:nth-child(3n) { background: #ef9872; }
+.completion-confetti i:nth-child(1) { --confetti-x: 4%; --confetti-delay: .05s; }
+.completion-confetti i:nth-child(2) { --confetti-x: 14%; --confetti-delay: .2s; }
+.completion-confetti i:nth-child(3) { --confetti-x: 23%; --confetti-delay: .1s; }
+.completion-confetti i:nth-child(4) { --confetti-x: 35%; --confetti-delay: .28s; }
+.completion-confetti i:nth-child(5) { --confetti-x: 47%; --confetti-delay: .12s; }
+.completion-confetti i:nth-child(6) { --confetti-x: 59%; --confetti-delay: .3s; }
+.completion-confetti i:nth-child(7) { --confetti-x: 70%; --confetti-delay: .08s; }
+.completion-confetti i:nth-child(8) { --confetti-x: 79%; --confetti-delay: .24s; }
+.completion-confetti i:nth-child(9) { --confetti-x: 87%; --confetti-delay: .16s; }
+.completion-confetti i:nth-child(10) { --confetti-x: 94%; --confetti-delay: .34s; }
+@keyframes completion-pop { 0% { transform: scale(.55); opacity: .3; } 65% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes completion-check { to { stroke-dashoffset: 0; } }
+@keyframes completion-confetti-fall { 0% { transform: translateY(0) rotate(0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translateY(270px) rotate(280deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tracking-hero.completed .tracking-check, .tracking-hero.completed .tracking-check svg, .completion-confetti i { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+  .tracking-hero.completed .tracking-check svg { stroke-dashoffset: 0; }
+}
 .tracking-hero h1 { margin: 8px 0 7px; color: #334238; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
 .tracking-hero p { max-width: 340px; margin: 0; color: #7e887e; font-size: 9px; line-height: 1.55; }
 .tracking-steps { padding: 16px 24px 13px; }
@@ -373,6 +402,55 @@
   .category-product-count { min-width: 38px; }
   .orders-summary > div > span { font-size: 6px; }
   .orders-summary-note { font-size: 7px; }
+}
+
+@media (min-width: 701px) {
+  .management-card-head h2 { font-size: 16px; }
+  .management-card-head p { font-size: 12px; line-height: 1.45; }
+  .management-card .field-label, .checkout-form label { font-size: 12px; }
+  .product-form .text-input, .table-create-form .text-input { min-height: 44px; font-size: 14px; }
+  .product-form-footer .button, .add-category-form .button { min-height: 42px; font-size: 12px; }
+  .check-field { font-size: 12px; }
+  .category-product-count, .table-state, .table-card-info small { font-size: 11px; }
+  .product-category-label { font-size: 10px; }
+  .product-admin-body h3 { font-size: 15px; }
+  .product-admin-body > p { font-size: 12px; line-height: 1.45; }
+  .product-admin-bottom > b { font-size: 13px; }
+  .product-admin-bottom .text-action { min-height: 36px; font-size: 11px; }
+  .qr-actions .button, .counter-link, .qr-url-box > button, .disable-qr { font-size: 12px; }
+  .qr-url-box > span { font-size: 11px; }
+  .order-column-head h2 { font-size: 12px; }
+  .order-card-head > small, .order-customer span, .order-items > div small { font-size: 11px; }
+  .order-badge { font-size: 10px; }
+  .order-customer b { font-size: 12px; }
+  .order-items > div { font-size: 12px; }
+  .order-notes, .order-payment, .order-toast { font-size: 11px; }
+  .order-notes span, .order-card-foot > div small { font-size: 9px; }
+  .order-card-foot > div b { font-size: 13px; }
+  .order-card-foot .button { min-height: 37px; font-size: 11px; }
+  .customer-brand-info b { font-size: 15px; }
+  .customer-brand-info span { font-size: 11px; }
+  .customer-kicker { font-size: 10px; }
+  .customer-welcome p { font-size: 13px; line-height: 1.5; }
+  .customer-search input { font-size: 14px; }
+  .customer-section-title > span { font-size: 11px; }
+  .customer-product-copy h3 { font-size: 15px; }
+  .customer-product-copy p { font-size: 12px; line-height: 1.45; }
+  .customer-price { font-size: 13px; }
+  .customer-empty b { font-size: 13px; }
+  .customer-empty small, .customer-footer button { font-size: 11px; }
+  .customer-footer { font-size: 9px; }
+  .checkout-items > div, .checkout-items strong, .checkout-total { font-size: 12px; }
+  .checkout-form label small, .payment-choice small { font-size: 11px; }
+  .checkout-form input, .checkout-form textarea { font-size: 14px; }
+  .payment-choice b { font-size: 12px; }
+  .payment-choice-group legend { font-size: 13px; }
+  .tracking-header > span { font-size: 11px; }
+  .tracking-hero p { font-size: 14px; line-height: 1.5; }
+  .tracking-step b { font-size: 12px; }
+  .tracking-step small, .tracking-note, .tracking-items > div { font-size: 11px; }
+  .tracking-summary-head h2 { font-size: 18px; }
+  .tracking-help p, .tracking-pay-online p { font-size: 12px; line-height: 1.5; }
 }
 
 @media (max-width: 700px) {

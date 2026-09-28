@@ -1,6 +1,6 @@
 import "../landing.css";
 
-import { ArrowDown, ArrowRight, Plus, Smartphone, TrendingUp, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, BellRing, ClipboardList, Plus, QrCode, Smartphone, Store, TrendingUp, Zap } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { Brand } from "../components/Brand.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -13,15 +13,16 @@ const menuItems = [
 ];
 
 const benefits = [
-  { title: "Faster service", text: "Less waiting, more orders.", Icon: Zap },
-  { title: "No app needed", text: "A menu in every browser.", Icon: Smartphone },
-  { title: "More returning guests", text: "An easier way to come back.", Icon: TrendingUp },
+  { title: "Orders in one place", text: "A live board for your shop.", Icon: Zap },
+  { title: "No customer app", text: "The menu opens in a browser.", Icon: Smartphone },
+  { title: "Table or counter", text: "Fits the way your shop serves.", Icon: TrendingUp },
 ];
 
 const steps = [
-  { number: "01", title: "Add your menu", description: "Set up your food items and categories." },
-  { number: "02", title: "Put out a QR", description: "Place the code at your counter or table." },
-  { number: "03", title: "Take your first order", description: "Orders arrive in one simple dashboard." },
+  { number: "01", audience: "SHOP OWNER", title: "Build your menu", description: "Add dishes, prices and categories. Update availability whenever you need to.", Icon: ClipboardList, visual: "menu" },
+  { number: "02", audience: "SHOP OWNER", title: "Set out your QR", description: "Create a QR for each table, or one for your counter. Print it or display it on a phone.", Icon: QrCode, visual: "qr" },
+  { number: "03", audience: "CUSTOMER", title: "Guests scan and order", description: "The menu opens on their phone. They choose food, place an order and get a token.", Icon: Smartphone, visual: "order" },
+  { number: "04", audience: "SHOP OWNER", title: "Prepare and mark ready", description: "See new orders in your dashboard. Tap Ready and the customer gets an alert.", Icon: BellRing, visual: "ready" },
 ];
 
 function isFinderCell(row, column) {
@@ -132,18 +133,28 @@ function HowItWorks() {
   return (
     <section className="how-section page-width" id="how-it-works" aria-labelledby="how-heading">
       <div className="how-intro">
-        <span className="section-kicker">GET STARTED IN MINUTES</span>
-        <h2 id="how-heading">Three steps to your first order.</h2>
+        <span className="section-kicker">HOW TAPTRAY WORKS</span>
+        <h2 id="how-heading">A simple ordering system for your food shop.</h2>
+        <p>TapTray gives your shop a mobile menu and a QR code. Customers order from their browser; you receive and manage each order from one live dashboard.</p>
+        <div className="how-audience-note"><Store size={17} /><span>Made for cafes, food stalls, bakeries and counter-service shops.</span></div>
       </div>
       <ol className="how-steps">
-        {steps.map((step) => (
-          <li className="how-step" key={step.number}>
-            <span className="step-number">{step.number}</span>
-            <h3>{step.title}</h3>
-            <p>{step.description}</p>
+        {steps.map(({ number, audience, title, description, Icon, visual }) => (
+          <li className={`how-step how-step-${visual}`} key={number}>
+            <div className="step-meta"><span className="step-number">{number}</span><span>{audience}</span><span className="step-icon"><Icon size={17} /></span></div>
+            <div className={`step-art step-art-${visual}`} aria-hidden="true">
+              {visual === "menu" && <div className="step-mini-menu"><b><span className="mini-logo">t.</span> Your menu</b><span>🥪  House special <strong>₹120</strong></span><span>☕  Cold coffee <strong>₹80</strong></span><small>EDIT ANYTIME</small></div>}
+              {visual === "qr" && <div className="step-mini-qr"><DecorativeQr /><span>SCAN TO ORDER</span></div>}
+              {visual === "order" && <div className="step-mini-order"><span className="mini-order-label">ORDER PLACED</span><b>Token #024</b><span>2 items · ₹200</span><div><i /> In the shop’s order queue</div></div>}
+              {visual === "ready" && <div className="step-mini-ready"><span><BellRing size={16} /> READY FOR PICKUP</span><b>Token #024</b><small>Your order is ready. Head to the counter.</small></div>}
+            </div>
+            <div className="step-copy"><h3>{title}</h3><p>{description}</p></div>
           </li>
         ))}
       </ol>
+      <div className="journey-summary"><div><span className="journey-summary-icon"><Smartphone size={18} /></span><p><b>For customers</b><span>Scan · choose · order · collect by token</span></p></div><span className="journey-summary-divider" /><div><span className="journey-summary-icon owner"><BellRing size={18} /></span><p><b>For shop owners</b><span>Publish · receive · prepare · mark ready</span></p></div>
+        <Link to="/signup" className="button button-dark journey-cta">Set up your shop <ArrowRight size={16} /></Link>
+      </div>
     </section>
   );
 }
@@ -171,10 +182,10 @@ export default function HomePage() {
         <div className="hero-copy">
           <div className="landing-eyebrow"><span className="eyebrow-dot" /> MADE FOR INDEPENDENT FOOD BUSINESSES</div>
           <h1 id="hero-heading">Your counter,<br /><em>connected.</em></h1>
-          <p className="landing-lede">Give every table and food counter a simple way to order. Your customers scan, choose, and place an order. <strong>You stay in control.</strong></p>
+          <p className="landing-lede">TapTray gives cafes and food shops a mobile menu and QR ordering. Customers scan, choose and order from their phone. You manage every order from one live dashboard—<strong>no customer app needed.</strong></p>
           <div className="landing-actions">
             <Link to="/signup" className="button button-dark landing-primary">Create your free workspace <ArrowRight size={18} /></Link>
-            <a className="landing-secondary" href="#how-it-works"><span className="secondary-arrow"><ArrowDown size={16} /></span><span><b>See how it works</b><small>Three simple steps</small></span></a>
+            <a className="landing-secondary" href="#how-it-works"><span className="secondary-arrow"><ArrowDown size={16} /></span><span><b>See how it works</b><small>Four clear steps</small></span></a>
           </div>
           <BenefitRow />
         </div>
